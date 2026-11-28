@@ -8,7 +8,7 @@
      (ไฟล์ใน .tmp/shrink/ ไม่ตรวจขนาด)
   2. อ่านรูปเกิน IMAGE_MAX_READS (ค่าเริ่มต้น 12) รูปใน session เดียว → บล็อก ให้ส่ง subagent (Agent tool · model haiku/sonnet)
      ดูรูปแล้วตอบเป็นข้อความ หรือเปิด session ใหม่
-ตั้งค่า: ~/.flashq/config.json  {"image_max_px": 1200, "image_max_reads": 12}
+ตั้งค่า: ~/.flashq/config.json  {"image_max_px": 1200, "image_max_reads": 12} · {"image_guard": false} ปิดถาวร
 ปิดชั่วคราว (60 นาที): สร้างไฟล์ ~/.flashq/image_guard_off   (เช่น `type nul > %USERPROFILE%\\.flashq\\image_guard_off`)
 พังเองไม่ว่ากรณีใด = ปล่อยผ่าน (exit 0) ห้ามขวางงานผู้ใช้ · ทดสอบ: python image_guard.py test <รูป>
 """
@@ -100,6 +100,8 @@ def count_read(session: str) -> int:
 
 def judge(path: Path, session: str, cfg: dict) -> str:
     """'' = ผ่าน · อื่น = เหตุที่บล็อก"""
+    if cfg.get("image_guard") is False:  # ปิดถาวร
+        return ""
     off = HOME / "image_guard_off"
     if off.exists():
         if time.time() - off.stat().st_mtime < OFF_SEC:
